@@ -1,0 +1,374 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          /* sample stand-ins for the course's three input tables */
+3          libname project ".";
+NOTE: Library PROJECT assigned path=..
+4          data work.data;
+5            length COMPANY_FKEY 8 LOC_STATE_COUNTRY $3 LOC_STATE $2 BEST_EDGAR_TICKER $6;
+6            format BANK_BEGIN_DATE date9.;
+7            input COMPANY_FKEY BANK_BEGIN_DATE :date9. LOC_STATE_COUNTRY $ LOC_STATE $ BEST_EDGAR_TICKER $;
+8            datalines;
+14         ;
+15         run;
+NOTE: DATA WORK.DATA
+
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set WORK.DATA has 5 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+16         data project.data2;
+17           length TIC $6 STATE $2;
+18           input TIC $ FYEAR STATE $ EBIT AT SALE LT WCAP RE;
+19           datalines;
+27         ;
+28         run;
+NOTE: DATA PROJECT.DATA2
+
+NOTE: Processing inline DATALINES (7 lines)
+
+NOTE: The data set PROJECT.DATA2 has 7 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+29         data project.data3;
+30           length COMNAM $20 TICKER $6;
+31           format DATE date9.;
+32           input DATE :date9. COMNAM & $20. TICKER $ PRC SHROUT;
+33           datalines;
+44         ;
+45         run;
+NOTE: DATA PROJECT.DATA3
+
+NOTE: Processing inline DATALINES (10 lines)
+
+NOTE: The data set PROJECT.DATA3 has 10 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+46
+47         libname project ".";
+NOTE: Library PROJECT assigned path=..
+48
+49         /*Part 3*/
+50         proc contents data=project.data2;
+51         run;
+NOTE: PROC CONTENTS data=PROJECT.DATA2
+
+52
+53         proc print data=project.data2 (obs=20);
+54         run;
+NOTE: PROC PRINT data=PROJECT.DATA2
+
+NOTE: PROC PRINT completed: 7 observations printed, 9 variables
+
+NOTE: There were 7 observations read from the data set PROJECT.DATA2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+55
+56         data data2;
+57         set project.data2;
+58         run;
+NOTE: DATA WORK.DATA2
+
+
+NOTE: There were 7 observations read from the data set PROJECT.DATA2.
+NOTE: The data set WORK.DATA2 has 7 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+59
+60         /* Join data and data2 as merge*/
+61         proc sql;
+62         create table merge as
+63         select *, YEAR(d.BANK_BEGIN_DATE) as YEAR_bankrupted
+64         from data d left join
+65              data2 d2
+66         on d.BEST_EDGAR_TICKER=d2.TIC
+67         where d2.TIC is not null and
+68               d.BEST_EDGAR_TICKER is not null;
+69         quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.MERGE created, with 7 rows and 15 columns.
+NOTE: PROC SQL statement used.
+70
+71         proc print data=merge;
+72         run;
+NOTE: PROC PRINT data=WORK.MERGE
+
+NOTE: PROC PRINT completed: 7 observations printed, 15 variables
+
+NOTE: There were 7 observations read from the data set WORK.MERGE.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+73
+74
+75         /* Import data3*/
+76         proc contents data=project.data3;
+77         run;
+NOTE: PROC CONTENTS data=PROJECT.DATA3
+
+78
+79         data data3;
+80         set project.data3;
+81         run;
+NOTE: DATA WORK.DATA3
+
+
+NOTE: There were 10 observations read from the data set PROJECT.DATA3.
+NOTE: The data set WORK.DATA3 has 10 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+82
+83         /* Create market table to calculate market_value*/
+84         proc sql;
+85         create table market as
+86         select YEAR(DATE) as YEAR, COMNAM, TICKER,
+87                mean(PRC) as average_stock_price,
+88                mean(SHROUT) as average_shrout,
+89                mean(PRC)* mean(SHROUT) as market_value
+90         from data3
+91         where COMNAM is not null and
+92               TICKER is not null and
+93               PRC is not null and
+94               SHROUT is not null
+95         group by TICKER, YEAR;
+96         quit;
+NOTE: PROC SQL 
+
+NOTE: The query requires remerging summary statistics back with the original data.
+NOTE: Table WORK.MARKET created, with 10 rows and 6 columns.
+NOTE: PROC SQL statement used.
+97
+98         /* Remove duplicate rows*/
+99         proc sort data=market out=market2 nodupkey;
+100        by _all_;
+101        run;
+NOTE: PROC SORT data=WORK.MARKET
+
+NOTE: There were 10 observations read from the data set WORK.MARKET.
+NOTE: 3 observations with duplicate key values were deleted.
+NOTE: The data set WORK.MARKET2 has 7 observations and 6 variables.
+NOTE: PROC SORT statement used.
+102
+103        proc print data=market2 (obs=50);
+104        run;
+NOTE: PROC PRINT data=WORK.MARKET2
+
+NOTE: PROC PRINT completed: 7 observations printed, 6 variables
+
+NOTE: There were 7 observations read from the data set WORK.MARKET2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+105
+106        /* Join merge and market table as merge2*/
+107        proc sql;
+108        create table merge2 as
+109        select m.YEAR_bankrupted, m2.*,
+110               m.EBIT, m.AT,
+111               m.SALE, m.LT,
+112               m.WCAP, m.RE
+113        from market2 m2 left join
+114             merge m
+115             on m2.YEAR=m.FYEAR and
+116             m2.TICKER=m.TIC
+117        where m.FYEAR is not null and
+118              m.TIC is not null and
+119              m.EBIT is not null and
+120              m.AT is not null and
+121              m.SALE is not null and
+122              m.LT is not null and
+123              m.WCAP is not null and
+124              m.RE is not null;
+125        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.MERGE2 created, with 7 rows and 13 columns.
+NOTE: PROC SQL statement used.
+126
+127        proc print data=merge2 (obs=50);
+128        run;
+NOTE: PROC PRINT data=WORK.MERGE2
+
+NOTE: PROC PRINT completed: 7 observations printed, 13 variables
+
+NOTE: There were 7 observations read from the data set WORK.MERGE2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+129
+130
+131        /* Create Variables for Z-score */
+132        proc sql;
+133        create table zscore as
+134        select *,
+135               EBIT/AT as A,
+136               SALE/AT as B,
+137               market_value/LT/1000 as C,
+138               WCAP/LT as D,
+139               RE/AT as E
+140        from merge2;
+141        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.ZSCORE created, with 7 rows and 18 columns.
+NOTE: PROC SQL statement used.
+142
+143        /* Calculate the Z-score for each company that got bankrupted*/
+144        proc sql;
+145        create table zscore2 as
+146        select YEAR, TICKER, YEAR_bankrupted, COMNAM, A, B, C, D, E,
+147               3.3*A+0.99*B+0.6*C+1.2*D+1.4*E as z_score,
+148               3.3*A+0.99*B+0.6*C+1.2*D+1.4*E as z_score_category
+149        from zscore
+150        order by TICKER, YEAR;
+151        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.ZSCORE2 created, with 7 rows and 11 columns.
+NOTE: PROC SQL statement used.
+152
+153        /* format Z-score with according Interpretation */
+154        proc format;
+155            value zscorefmt  low-<1.8   = 'Probability of Financial distress is very high'
+156                             1.8-<2.7   = 'Good chances of going bankrupt within 2 years'
+157        				     2.7-<2.99  = 'On Alert'
+158                             3-high     = 'Safe';
+159        run;
+NOTE: PROC FORMAT library=WORK
+
+NOTE: FORMAT zscorefmt defined (4 ranges).
+160
+161        proc print data=zscore2;
+162            var YEAR TICKER YEAR_bankrupted COMNAM z_score z_score_category;
+163            format  z_score_category zscorefmt.;
+164        run;
+NOTE: PROC PRINT data=WORK.ZSCORE2
+
+NOTE: PROC PRINT completed: 7 observations printed, 6 variables
+
+NOTE: There were 7 observations read from the data set WORK.ZSCORE2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+165
+166        proc sql;
+167        create table zscore3 as
+168        select YEAR, TICKER, YEAR_bankrupted, COMNAM, z_score,
+169               z_score_category format zscorefmt.
+170        from zscore2
+171        group by TICKER
+172        having YEAR=YEAR_bankrupted;
+173        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.ZSCORE3 created, with 5 rows and 6 columns.
+NOTE: PROC SQL statement used.
+174
+175        proc print data=zscore3;
+176        run;
+NOTE: PROC PRINT data=WORK.ZSCORE3
+
+NOTE: PROC PRINT completed: 5 observations printed, 6 variables
+
+NOTE: There were 5 observations read from the data set WORK.ZSCORE3.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+177
+178        data zscore4;
+179        	set zscore3;
+180        	drop z_score_category;
+181        run;
+NOTE: DATA WORK.ZSCORE4
+
+
+NOTE: There were 5 observations read from the data set WORK.ZSCORE3.
+NOTE: The data set WORK.ZSCORE4 has 5 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+182
+183        proc print data=zscore4;
+184        run;
+NOTE: PROC PRINT data=WORK.ZSCORE4
+
+NOTE: PROC PRINT completed: 5 observations printed, 5 variables
+
+NOTE: There were 5 observations read from the data set WORK.ZSCORE4.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+185
+186        data high_Risk on_alert safe;
+187        	set zscore4;
+188        	length z_score_category $50;
+189        	if z_score <1.8  then do;
+190        	z_score_category = 'Probability of Financial distress is very high';
+191        		output high_Risk;
+192        	end;
+193        	else if z_score <2.99  then do;
+194        	z_score_category = 'On Alert';
+195        		 output on_alert;
+196        	end;
+197            else do;
+198            z_score_category = 'safe';
+199        		 output safe;
+200        	end;
+201        run;
+NOTE: DATA WORK.HIGH_RISK WORK.ON_ALERT WORK.SAFE
+
+NOTE: Multi-output DATA step splits stream into: high_Risk on_alert safe
+
+NOTE: There were 5 observations read from the data set WORK.ZSCORE4.
+NOTE: The data set WORK.HIGH_RISK has 1 observations and 6 variables.
+NOTE: The data set WORK.ON_ALERT has 2 observations and 6 variables.
+NOTE: The data set WORK.SAFE has 2 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+202
+203        proc print data=high_Risk;
+204        run;
+NOTE: PROC PRINT data=WORK.HIGH_RISK
+
+NOTE: PROC PRINT completed: 1 observations printed, 6 variables
+
+NOTE: There were 1 observations read from the data set WORK.HIGH_RISK.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+205
+206        proc print data=on_alert;
+207        run;
+NOTE: PROC PRINT data=WORK.ON_ALERT
+
+NOTE: PROC PRINT completed: 2 observations printed, 6 variables
+
+NOTE: There were 2 observations read from the data set WORK.ON_ALERT.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+208
+209        proc print data=safe;
+210        run;
+NOTE: PROC PRINT data=WORK.SAFE
+
+NOTE: PROC PRINT completed: 2 observations printed, 6 variables
+
+NOTE: There were 2 observations read from the data set WORK.SAFE.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+211
+212
+213
+214
+215
+216

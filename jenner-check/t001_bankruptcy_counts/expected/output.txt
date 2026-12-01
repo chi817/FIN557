@@ -1,0 +1,117 @@
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     1
+
+                                                 The CONTENTS Procedure
+
+                          Data Set Name        PROJECT.DATA           Observations          15
+                          Member Type          DATA                   Variables             7
+                          Engine               PARQUET                Indexes               0
+                          Created              12/01/2026 17:24:22    Deleted Observations  0
+                          Last Modified        12/01/2026 17:24:22    Compressed            NO
+                          Protection                                  Sorted                NO
+                          Data Set Type
+                          Label
+                          Encoding             utf-8  Unicode (UTF-8)
+
+
+                                           Engine/Host Dependent Information
+
+                                          Filename           ././data.parquet
+                                          Release Created    1.5.132
+                                          Host Created       LINUX
+                                          Inode Number       9373065
+                                          Access Permission  rw-r--r--
+                                          File Size (bytes)  6257
+
+
+                                      Alphabetic List of Variables and Attributes
+
+                                    #    Variable             Type    Len    Format
+
+                                    7    BANK_BEGIN_DATE      Num       8    DATE9.
+                                    6    BEST_EDGAR_TICKER    Char      6
+                                    1    COMPANY_FKEY         Num       8
+                                    5    LOC_STATE            Char      2
+                                    2    LOC_STATE_COUNTRY    Char      3
+                                    4    SIC_CODE_DESCRIP     Char     30
+                                    3    SIC_CODE_FKEY        Char      4
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     2
+
+                                  LOC_      SIC_                                      BEST_         BANK_
+                     COMPANY_    STATE_     CODE_                            LOC_     EDGAR_       BEGIN_
+              Obs      FKEY      COUNTRY    FKEY     SIC_CODE_DESCRIP        STATE    TICKER         DATE
+
+                1       101        USA      1311     Crude Petroleum          TX       AAA      15JAN2017
+                2       102        USA      1381     Drilling Oil Wells       TX       BBB      20MAR2017
+                3       103        USA      7372     Prepackaged Software     CA       CCC      02JUN2017
+                4       104        USA      7372     Prepackaged Software     CA       DDD      11NOV2018
+                5       105        USA      5812     Eating Places            NY       EEE      05FEB2018
+                6       106        USA      5812     Eating Places            NY       FFF      19AUG2018
+                7       107        USA      1311     Crude Petroleum          TX       GGG      07MAY2019
+                8       108        CAN      1311     Crude Petroleum          AB       HHH      30SEP2019
+                9       109        USA      5411     Grocery Stores           FL       III      12MAR2020
+               10       110        USA      5411     Grocery Stores           FL       JJJ      28APR2020
+               11       111        USA      7372     Prepackaged Software     CA       KKK      03JUL2020
+               12       112        USA      2834     Pharmaceutical Preps     NJ       LLL      14DEC2021
+               13       113        USA      2834     Pharmaceutical Preps     NJ       MMM      22FEB2022
+               14       114        USA      7372     Prepackaged Software     WA       NNN      09OCT2022
+               15       115        USA      1311     Crude Petroleum          TX       OOO      17JAN2023
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     3
+
+YEAR_bankrupted  bankruptcy_count_year
+--------------------------------------
+           2017                      3
+           2018                      3
+           2019                      1
+           2020                      3
+           2021                      1
+           2022                      2
+           2023                      1
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     4
+
+                                             YEAR_      bankruptcy_
+                            Obs    SIC    bankrupted     count_year    SIC_CODE_DESCRIP
+
+                             1     131       2017            1         Crude Petroleum
+                             2     581       2018            2         Eating Places
+                             3     131       2019            1         Crude Petroleum
+                             4     541       2020            2         Grocery Stores
+                             5     283       2021            1         Pharmaceutical Preps
+                             6     283       2022            1         Pharmaceutical Preps
+                             7     131       2023            1         Crude Petroleum
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     5
+
+State  YEAR_bankrupted  bankruptcy_count_state
+----------------------------------------------
+TX                2017                       2
+CA                2017                       1
+NY                2018                       2
+CA                2018                       1
+TX                2019                       1
+FL                2020                       2
+CA                2020                       1
+NJ                2021                       1
+NJ                2022                       1
+WA                2022                       1
+TX                2023                       1
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     6
+
+                                                      bankruptcy_
+                                           YEAR_         count_      bankruptcy_    bankruptcy_
+                        Obs    State    bankrupted       state        count_year        pct
+
+                         1      TX         2017            2              3            66.67%
+                         2      NY         2018            2              3            66.67%
+                         3      TX         2019            1              1           100.00%
+                         4      FL         2020            2              3            66.67%
+                         5      NJ         2021            1              1           100.00%
+                         6      NJ         2022            1              2            50.00%
+                         7      TX         2023            1              1           100.00%
+

@@ -1,0 +1,197 @@
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     1
+
+                                                 The CONTENTS Procedure
+
+                          Data Set Name        PROJECT.DATA2          Observations          7
+                          Member Type          DATA                   Variables             9
+                          Engine               PARQUET                Indexes               0
+                          Created              12/01/2026 17:24:24    Deleted Observations  0
+                          Last Modified        12/01/2026 17:24:24    Compressed            NO
+                          Protection                                  Sorted                NO
+                          Data Set Type
+                          Label
+                          Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+                                          Filename           ././data2.parquet
+                                          Release Created    1.5.132
+                                          Host Created       LINUX
+                                          Inode Number       9373066
+                                          Access Permission  rw-r--r--
+                                          File Size (bytes)  6436
+
+
+                                      Alphabetic List of Variables and Attributes
+
+                                              #    Variable    Type    Len
+
+                                              5    AT          Num       8
+                                              4    EBIT        Num       8
+                                              3    FYEAR       Num       8
+                                              7    LT          Num       8
+                                              9    RE          Num       8
+                                              6    SALE        Num       8
+                                              2    STATE       Char      2
+                                              1    TIC         Char      6
+                                              8    WCAP        Num       8
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     2
+
+                       Obs    TIC    STATE    FYEAR    EBIT     AT    SALE     LT    WCAP     RE
+
+                        1     AAA     TX       2018     -50    400     300    380     -40    -120
+                        2     AAA     TX       2017      20    420     350    300      30     -60
+                        3     BBB     CA       2018      40    500     600    350     120     150
+                        4     CCC     NY       2019      30    300     450    200      90     110
+                        5     DDD     FL       2019      90    800    1200    400     300     420
+                        6     EEE     NJ       2020     150    900    1500    300     400     600
+                        7     EEE     NJ       2019     140    880    1400    310     380     520
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     3
+
+                   LOC_           BEST_       BANK_
+        COMPANY_  STATE_   LOC_   EDGAR_     BEGIN_                                                          YEAR_
+   Obs    FKEY    COUNTRY  STATE  TICKER       DATE  TIC  STATE  FYEAR  EBIT   AT  SALE   LT  WCAP   RE   bankrupted
+
+    1      101      USA     TX     AAA    15JAN2018  AAA   TX     2018   -50  400   300  380   -40  -120     2018
+    2      101      USA     TX     AAA    15JAN2018  AAA   TX     2017    20  420   350  300    30   -60     2018
+    3      102      USA     CA     BBB    20MAR2018  BBB   CA     2018    40  500   600  350   120   150     2018
+    4      103      USA     NY     CCC    02JUN2019  CCC   NY     2019    30  300   450  200    90   110     2019
+    5      104      USA     FL     DDD    11NOV2019  DDD   FL     2019    90  800  1200  400   300   420     2019
+    6      105      USA     NJ     EEE    05FEB2020  EEE   NJ     2020   150  900  1500  300   400   600     2020
+    7      105      USA     NJ     EEE    05FEB2020  EEE   NJ     2019   140  880  1400  310   380   520     2020
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     4
+
+                                                 The CONTENTS Procedure
+
+                          Data Set Name        PROJECT.DATA3          Observations          10
+                          Member Type          DATA                   Variables             5
+                          Engine               PARQUET                Indexes               0
+                          Created              12/01/2026 17:24:24    Deleted Observations  0
+                          Last Modified        12/01/2026 17:24:24    Compressed            NO
+                          Protection                                  Sorted                NO
+                          Data Set Type
+                          Label
+                          Encoding             utf-8  Unicode (UTF-8)
+
+
+                                            Engine/Host Dependent Information
+
+                                          Filename           ././data3.parquet
+                                          Release Created    1.5.132
+                                          Host Created       LINUX
+                                          Inode Number       9373067
+                                          Access Permission  rw-r--r--
+                                          File Size (bytes)  4113
+
+
+                                      Alphabetic List of Variables and Attributes
+
+                                         #    Variable    Type    Len    Format
+
+                                         1    COMNAM      Char     20
+                                         3    DATE        Num       8    DATE9.
+                                         4    PRC         Num       8
+                                         5    SHROUT      Num       8
+                                         2    TICKER      Char      6
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     5
+
+                                                                average_
+                                                                 stock_     average_    market_
+                         Obs    YEAR    COMNAM        TICKER      price      shrout      value
+
+                          1     2017    Alpha Corp     AAA         5.0        1000        5000
+                          2     2018    Alpha Corp     AAA         2.3        1000        2300
+                          3     2018    Beta Inc       BBB        11.5         800        9200
+                          4     2019    Delta Co       DDD        46.0         900       41400
+                          5     2019    Echo SA        EEE        55.0         700       38500
+                          6     2019    Gamma Ltd      CCC        20.0         500       10000
+                          7     2020    Echo SA        EEE        60.0         700       42000
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     6
+
+                                                 average_
+          YEAR_                                   stock_    average_   market_
+ Obs   bankrupted   YEAR   COMNAM       TICKER     price     shrout     value    EBIT    AT   SALE    LT   WCAP    RE
+
+  1       2018      2017   Alpha Corp    AAA        5.0       1000       5000      20   420    350   300     30    -60
+  2       2018      2018   Alpha Corp    AAA        2.3       1000       2300     -50   400    300   380    -40   -120
+  3       2018      2018   Beta Inc      BBB       11.5        800       9200      40   500    600   350    120    150
+  4       2019      2019   Delta Co      DDD       46.0        900      41400      90   800   1200   400    300    420
+  5       2020      2019   Echo SA       EEE       55.0        700      38500     140   880   1400   310    380    520
+  6       2019      2019   Gamma Ltd     CCC       20.0        500      10000      30   300    450   200     90    110
+  7       2020      2020   Echo SA       EEE       60.0        700      42000     150   900   1500   300    400    600
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     7
+
+                                YEAR_
+    Obs    YEAR    TICKER    bankrupted    COMNAM         z_score                                  z_score_category
+
+     1     2017     AAA         2018       Alpha Corp     0.91214    Probability of Financial distress is very high
+     2     2018     AAA         2018       Alpha Corp    -0.21268    Probability of Financial distress is very high
+     3     2018     BBB         2018       Beta Inc       2.29920     Good chances of going bankrupt within 2 years
+     4     2019     CCC         2019       Gamma Ltd      2.89833                                          On Alert
+     5     2019     DDD         2019       Delta Co       3.55335                                              Safe
+     6     2019     EEE         2020       Echo SA        4.47276                                              Safe
+     7     2020     EEE         2020       Echo SA        4.81733                                              Safe
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     8
+
+                                YEAR_
+    Obs    YEAR    TICKER    bankrupted    COMNAM         z_score                                  z_score_category
+
+     1     2018     AAA         2018       Alpha Corp    -0.21268    Probability of Financial distress is very high
+     2     2018     BBB         2018       Beta Inc       2.29920     Good chances of going bankrupt within 2 years
+     3     2019     CCC         2019       Gamma Ltd      2.89833                                          On Alert
+     4     2019     DDD         2019       Delta Co       3.55335                                              Safe
+     5     2020     EEE         2020       Echo SA        4.81733                                              Safe
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026     9
+
+                                                         YEAR_
+                             Obs    YEAR    TICKER    bankrupted    COMNAM         z_score
+
+                              1     2018     AAA         2018       Alpha Corp    -0.21268
+                              2     2018     BBB         2018       Beta Inc       2.29920
+                              3     2019     CCC         2019       Gamma Ltd      2.89833
+                              4     2019     DDD         2019       Delta Co       3.55335
+                              5     2020     EEE         2020       Echo SA        4.81733
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026    10
+
+                                YEAR_
+    Obs    YEAR    TICKER    bankrupted    COMNAM         z_score    z_score_category
+
+     1     2018     AAA         2018       Alpha Corp    -0.21268    Probability of Financial distress is very high
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026    11
+
+                                                    YEAR_                              z_score_
+                        Obs    YEAR    TICKER    bankrupted    COMNAM       z_score    category
+
+                         1     2018     BBB         2018       Beta Inc     2.29920    On Alert
+                         2     2019     CCC         2019       Gamma Ltd    2.89833    On Alert
+
+
+                                                   The Jenner System               17:24 Tuesday, December 1, 2026    12
+
+                                                     YEAR_                             z_score_
+                         Obs    YEAR    TICKER    bankrupted    COMNAM      z_score    category
+
+                          1     2019     DDD         2019       Delta Co    3.55335      safe
+                          2     2020     EEE         2020       Echo SA     4.81733      safe
+

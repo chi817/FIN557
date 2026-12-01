@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-01T17:24:33.177436Z",
+  "_captured_run_id": "r_2e4c3bc54a1448cc9bed9999798bd1ba",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set PROJECT.DATA has 15 observations and 7 variables.",
+    "NOTE: The data set WORK.DATA has 15 observations and 7 variables.",
+    "NOTE: Table WORK.SIC_RANK created, with 14 rows and 4 columns.",
+    "NOTE: The data set WORK.SIC has 7 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
