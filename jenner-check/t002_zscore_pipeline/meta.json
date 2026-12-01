@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_zscore_pipeline",
+  "source_file": "Project.sas",
+  "source_blob_sha": "cbb56cfec9603883cdd66267045cd55ef4c6aa41",
+  "source_commit": "802ec21a729eaabcfcf0bbdd1595856e3f32aea9",
+  "notes": "Project.sas lines 154-end (Part 3). Altman Z-score pipeline (merge, market value, z-score, format, risk buckets); small samples of data/data2/data3 built in autoexec; libname path made relative"
+}

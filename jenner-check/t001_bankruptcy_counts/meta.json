@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_bankruptcy_counts",
+  "source_file": "Project.sas",
+  "source_blob_sha": "cbb56cfec9603883cdd66267045cd55ef4c6aa41",
+  "source_commit": "802ec21a729eaabcfcf0bbdd1595856e3f32aea9",
+  "notes": "Project.sas lines 1-100 (Part 1). Bankruptcy counts per year/SIC/state; 15-row sample of project.data built in autoexec; libname path made relative"
+}

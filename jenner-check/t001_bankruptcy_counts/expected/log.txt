@@ -1,0 +1,195 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2          /* sample stand-in for the course's bankruptcy table */
+3          libname project ".";
+NOTE: Library PROJECT assigned path=..
+4          data project.data;
+5            length COMPANY_FKEY 8 LOC_STATE_COUNTRY $3 SIC_CODE_FKEY $4 SIC_CODE_DESCRIP $30 LOC_STATE $2 BEST_EDGAR_TICKER $6;
+6            format BANK_BEGIN_DATE date9.;
+7            input COMPANY_FKEY BANK_BEGIN_DATE :date9. LOC_STATE_COUNTRY $ SIC_CODE_FKEY $ LOC_STATE $ BEST_EDGAR_TICKER $ SIC_CODE_DESCRIP & $30.;
+8            datalines;
+24         ;
+25         run;
+NOTE: DATA PROJECT.DATA
+
+NOTE: Processing inline DATALINES (15 lines)
+
+NOTE: The data set PROJECT.DATA has 15 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+26
+27         /*1 Download the data*/
+28
+29         /*Create a library */
+30         libname project ".";
+NOTE: Library PROJECT assigned path=..
+31
+32         /* Part 1*/
+33         proc contents data=project.data;
+34         run;
+NOTE: PROC CONTENTS data=PROJECT.DATA
+
+35
+36         proc print data=project.data;
+37         run;
+NOTE: PROC PRINT data=PROJECT.DATA
+
+NOTE: PROC PRINT completed: 15 observations printed, 7 variables
+
+NOTE: There were 15 observations read from the data set PROJECT.DATA.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+38
+39         data data;
+40         set project.data;
+41         run;
+NOTE: DATA WORK.DATA
+
+
+NOTE: There were 15 observations read from the data set PROJECT.DATA.
+NOTE: The data set WORK.DATA has 15 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+42
+43         /*Calculate the total bankruptcy count for each year 2017-2023*/
+44         proc sql;
+45         select YEAR(BANK_BEGIN_DATE) as YEAR_bankrupted,
+46                count(COMPANY_FKEY) as bankruptcy_count_year
+47         from data
+48         where LOC_STATE_COUNTRY='USA'
+49         group by calculated YEAR_bankrupted;
+50         quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+51
+52         /*Calculate the bankruptcy count for each SIC each year 2017-2023*/
+53         proc sql;
+54         create table SIC_rank as
+55         select substr(SIC_CODE_FKEY,1,3) as SIC,
+56                YEAR(BANK_BEGIN_DATE) as YEAR_bankrupted,
+57                count(COMPANY_FKEY) as bankruptcy_count_year,
+58                SIC_CODE_DESCRIP
+59         from data
+60         where LOC_STATE_COUNTRY='USA'
+61         group by calculated SIC, calculated YEAR_bankrupted
+62         order by calculated YEAR_bankrupted, bankruptcy_count_year desc;
+63         quit;
+NOTE: PROC SQL 
+
+NOTE: The query requires remerging summary statistics back with the original data.
+NOTE: Table WORK.SIC_RANK created, with 14 rows and 4 columns.
+NOTE: PROC SQL statement used.
+64
+65         /*Print only the most bankrupcy observations for every year*/
+66         data SIC;
+67         set SIC_rank;
+68         by YEAR_bankrupted;
+69         if first.YEAR_bankrupted;
+70         run;
+NOTE: DATA WORK.SIC
+
+
+NOTE: There were 14 observations read from the data set WORK.SIC_RANK.
+NOTE: The data set WORK.SIC has 7 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+71
+72         proc print data=SIC;
+73         run;
+NOTE: PROC PRINT data=WORK.SIC
+
+NOTE: PROC PRINT completed: 7 observations printed, 4 variables
+
+NOTE: There were 7 observations read from the data set WORK.SIC.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+74
+75         /*Calculate the bankruptcy count for each State each year 2017-2023*/
+76         proc sql;
+77         select LOC_STATE as State,
+78                YEAR(BANK_BEGIN_DATE) as YEAR_bankrupted,
+79                count(COMPANY_FKEY) as bankruptcy_count_state
+80         from data
+81         where LOC_STATE_COUNTRY='USA'
+82         group by State, calculated YEAR_bankrupted
+83         order by calculated YEAR_bankrupted, bankruptcy_count_state desc;
+84         quit;
+NOTE: PROC SQL 
+
+NOTE: PROC SQL statement used.
+85
+86         /*Join the two tables*/
+87         /*Create year_bank tabke*/
+88         proc sql;
+89         create table year_bank as
+90         select YEAR(BANK_BEGIN_DATE) as YEAR_bankrupted,
+91                count(COMPANY_FKEY) as bankruptcy_count_year
+92         from data
+93         where LOC_STATE_COUNTRY='USA'
+94         group by calculated YEAR_bankrupted;
+95         quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.YEAR_BANK created, with 7 rows and 2 columns.
+NOTE: PROC SQL statement used.
+96
+97         /*Create state_bank table*/
+98         proc sql;
+99         create table state_bank as
+100        select LOC_STATE as State, YEAR(BANK_BEGIN_DATE) as YEAR_bankrupted,
+101               count(COMPANY_FKEY) as bankruptcy_count_state
+102        from data
+103        where LOC_STATE_COUNTRY='USA'
+104        group by State, calculated YEAR_bankrupted
+105        order by calculated YEAR_bankrupted, bankruptcy_count_state desc;
+106        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.STATE_BANK created, with 11 rows and 3 columns.
+NOTE: PROC SQL statement used.
+107
+108        /*Join*/
+109        proc sql;
+110        create table state as
+111        select s.State, y.YEAR_bankrupted, s.bankruptcy_count_state, y.bankruptcy_count_year,
+112               s.bankruptcy_count_state/y.bankruptcy_count_year as bankruptcy_pct format=PERCENT8.2
+113        from year_bank y
+114        full join state_bank s
+115        on y.YEAR_bankrupted=s.YEAR_bankrupted;
+116        quit;
+NOTE: PROC SQL 
+
+NOTE: Table WORK.STATE created, with 11 rows and 5 columns.
+NOTE: PROC SQL statement used.
+117
+118        /*Print only the most bankrupcy observations for every year*/
+119        data State_rank;
+120        set State;
+121        by YEAR_bankrupted;
+122        if first.YEAR_bankrupted;
+123        run;
+NOTE: DATA WORK.STATE_RANK
+
+
+NOTE: There were 11 observations read from the data set WORK.STATE.
+NOTE: The data set WORK.STATE_RANK has 7 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+124
+125        proc print data=State_rank;
+126        run;
+NOTE: PROC PRINT data=WORK.STATE_RANK
+
+NOTE: PROC PRINT completed: 7 observations printed, 5 variables
+
+NOTE: There were 7 observations read from the data set WORK.STATE_RANK.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
